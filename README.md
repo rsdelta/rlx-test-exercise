@@ -1,5 +1,56 @@
 # Take-home exercise: Chat panel
 
+## Chat panel implementation
+
+Run `npm ci`, then `npm run dev`. Run `npm test` for interaction tests and
+`npm run build` for TypeScript checking and a production build.
+
+The standalone template adapts the header/content/controls structure of
+`NewChatComponent` using React and native HTML controls. It has no Redux,
+game-room, service-bus, or backend dependencies. `src/chat/chatSelectors.ts`
+contains plain functions over local state. Sample messages are defined in
+`src/chat/sampleMessages.ts`; sending appends a message locally without a
+network request or simulated server reply.
+
+Closing hides the panel and retains messages, the draft and the font-size
+preference until reload. Focus moves to the reopen button on close and to
+the input on reopen. Message text has two presets: 0.875rem and 1.125rem.
+Clear chat removes all displayed messages; new messages can be sent afterward.
+State is retained so closing the panel does not discard the conversation or
+an unfinished message.
+The message area is a labelled live log for polite screen-reader announcements
+of new messages. The font-size toggle exposes its pressed state.
+
+Styles are authored in `src/css/style.scss` and compiled by Vite using Sass.
+Dimensions, spacing, borders and font sizes use rem units relative to the
+browser's root font size; the root font size is not fixed.
+
+The same panel adapts to narrow and wide screens. On narrow screens it fills
+the available width, reduces outer spacing, and wraps the header buttons
+with larger touch targets. Message height is capped relative to the viewport
+and messages scroll within the panel. The optional Player tab is omitted.
+Short viewports use a wider panel, reduced spacing and a viewport-height cap
+so the message area shrinks while the header and composer stay visible.
+
+Tests use isolated message fixtures rather than the demo messages. Validation
+tests cover blank input, the one-character minimum and ordinary punctuation.
+User-level interaction tests cover Send and Enter, repeated sending, disabled
+Send behavior, close/reopen, retained state, keyboard focus, the text-size
+toggle and rendering user input as text. No character allowlist or maximum
+length is imposed by the assignment.
+
+Verified the layout in headless Chrome at widths from 320 to 1280, including
+portrait and landscape viewports, both message font sizes, a larger root font
+size, and long messages. All 19 test cases and the production build pass.
+Short-viewport checks include 787×332, 667×375, 568×320 and 844×390 at both
+message text sizes and 100%/125% root text size, with the composer visible.
+With more time, verify real-device touch and virtual-keyboard behavior.
+
+AI assistance, the supplied prompts, review decisions and verification are
+recorded in [AI_USAGE.md](AI_USAGE.md).
+
+---
+
 Build a small, responsive chat panel for a bingo game using the starter project in this directory. The goal is to understand how you approach a frontend problem, not to produce a finished chat service.
 
 ## Timebox

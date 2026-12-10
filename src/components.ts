@@ -1,1 +1,1 @@
-export * from './ExerciseApp';
+export {NewChatComponent} from './chat/NewChatComponent';
