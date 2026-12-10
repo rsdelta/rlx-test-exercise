@@ -1,6 +1,6 @@
 # Take-home exercise: Chat panel
 
-## Desktop chat template
+## Chat panel implementation
 
 Run `npm ci`, then `npm run dev`. Run `npm test` for interaction tests and
 `npm run build` for TypeScript checking and a production build.
@@ -16,14 +16,17 @@ Closing hides the panel and retains messages, the draft and the font-size
 preference until reload. Focus moves to the reopen button on close and to
 the input on reopen. Message text has two presets: 0.875rem and 1.125rem.
 Clear chat removes all displayed messages; new messages can be sent afterward.
+State is retained so closing the panel does not discard the conversation or
+an unfinished message.
 
 Styles are authored in `src/css/style.scss` and compiled by Vite using Sass.
 Dimensions, spacing, borders and font sizes use rem units relative to the
 browser's root font size; the root font size is not fixed.
 
-This template uses a desktop layout with basic width containment; it does
-not reuse the original mobile layout. Dedicated narrow-screen validation
-and the optional Player tab are outside this template's scope.
+The same panel adapts to narrow and wide screens. On narrow screens it fills
+the available width, reduces outer spacing, and wraps the header buttons
+with larger touch targets. Message height is capped relative to the viewport
+and messages scroll within the panel. The optional Player tab is omitted.
 
 Tests use isolated message fixtures rather than the demo messages. Validation
 tests cover blank input, the one-character minimum and ordinary punctuation.
@@ -31,6 +34,11 @@ User-level interaction tests cover Send and Enter, repeated sending, disabled
 Send behavior, close/reopen, retained state, keyboard focus, the text-size
 toggle and rendering user input as text. No character allowlist or maximum
 length is imposed by the assignment.
+
+Verified the layout in headless Chrome at widths from 320 to 1280, including
+portrait and landscape viewports, both message font sizes, a larger root font
+size, and long messages. All 19 test cases and the production build pass.
+With more time, verify real-device touch and virtual-keyboard behavior.
 
 ---
 

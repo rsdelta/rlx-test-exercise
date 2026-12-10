@@ -90,6 +90,7 @@ button {
 
 .chat-content {
   height: 20rem;
+  max-height: 50dvh;
   overflow-y: auto;
   padding: 1.25rem;
 }
@@ -140,5 +141,51 @@ button {
 
   button {
     background: #305dad;
+  }
+}
+
+@media (max-width: 36rem) {
+  .chat-template {
+    padding: 1rem;
+  }
+
+  .new-chat-component {
+    width: 100%;
+
+    &:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+      max-height: max(24rem, calc(100dvh - 2rem));
+    }
+  }
+
+  .chat-header,
+  .chat-content,
+  .chat-controls {
+    padding: 1rem;
+  }
+
+  .chat-header-actions {
+    width: 100%;
+    font-size: 0.875rem;
+
+    button {
+      flex: 1 1 6rem;
+      min-height: 2.75rem;
+    }
+  }
+
+  .chat-header,
+  .chat-controls {
+    flex-shrink: 0;
+  }
+
+  .chat-content {
+    flex: 1 1 20rem;
+    min-height: 0;
+  }
+
+  .chat-compose button {
+    min-height: 2.75rem;
   }
 }
