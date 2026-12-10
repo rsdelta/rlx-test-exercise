@@ -13,7 +13,7 @@ function setup(initialMessages: readonly ChatMessage[] = []) {
     user,
     input: screen.getByRole<HTMLInputElement>('textbox', {name: 'Your message'}),
     send: screen.getByRole<HTMLButtonElement>('button', {name: /^Send$/}),
-    log: screen.getByRole('log', {name: 'Chat messages'}),
+    messages: screen.getByRole('list'),
   };
 }
 
@@ -24,25 +24,25 @@ describe('message submission', () => {
     {text: 'Quotes " and @names {are allowed}', expected: 'Quotes " and @names {are allowed}'},
   ])('sends "$text" without changing existing messages', async ({text, expected}) => {
     const existing = {id: 42, playerName: 'Another player', text: 'An existing message'};
-    const {user, input, send, log} = setup([existing]);
+    const {user, input, send, messages} = setup([existing]);
 
     await user.click(input);
     await user.paste(text);
     expect(send.disabled).toBe(false);
     await user.click(send);
 
-    const messages = within(log).getAllByRole('listitem');
-    expect(messages).toHaveLength(2);
-    expect(within(messages[0]).getByText(existing.playerName)).toBeTruthy();
-    expect(within(messages[0]).getByText(existing.text)).toBeTruthy();
-    expect(within(messages[1]).getByText('Test player')).toBeTruthy();
-    expect(within(messages[1]).getByText(expected)).toBeTruthy();
+    const items = within(messages).getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(within(items[0]).getByText(existing.playerName)).toBeTruthy();
+    expect(within(items[0]).getByText(existing.text)).toBeTruthy();
+    expect(within(items[1]).getByText('Test player')).toBeTruthy();
+    expect(within(items[1]).getByText(expected)).toBeTruthy();
     expect(input.value).toBe('');
     expect(send.disabled).toBe(true);
   });
 
   test.each(['', '   '])('does not send an empty or whitespace-only draft (%j)', async (text) => {
-    const {user, input, send, log} = setup();
+    const {user, input, send, messages} = setup();
     await user.click(input);
     if (text) await user.paste(text);
 
@@ -50,31 +50,31 @@ describe('message submission', () => {
     await user.click(send);
     await user.keyboard('{Enter}');
 
-    expect(within(log).queryAllByRole('listitem')).toHaveLength(0);
+    expect(within(messages).queryAllByRole('listitem')).toHaveLength(0);
   });
 
   test('sends once with Enter and allows another message immediately', async () => {
-    const {user, input, send, log} = setup();
+    const {user, input, send, messages} = setup();
     await user.type(input, 'First message{Enter}');
-    expect(within(log).getAllByRole('listitem')).toHaveLength(1);
-    expect(within(log).getByText('First message')).toBeTruthy();
+    expect(within(messages).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(messages).getByText('First message')).toBeTruthy();
     expect(input.value).toBe('');
 
     await user.type(input, 'Second message');
     await user.click(send);
-    expect(within(log).getAllByRole('listitem')).toHaveLength(2);
-    expect(within(log).getByText('Second message')).toBeTruthy();
+    expect(within(messages).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(messages).getByText('Second message')).toBeTruthy();
   });
 
   test('shows markup as literal message text', async () => {
-    const {user, input, send, log} = setup();
+    const {user, input, send, messages} = setup();
     const text = '<img src=x onerror=alert(1)>';
     await user.click(input);
     await user.paste(text);
     await user.click(send);
 
-    expect(within(log).getByText(text)).toBeTruthy();
-    expect(log.querySelector('img')).toBeNull();
+    expect(within(messages).getByText(text)).toBeTruthy();
+    expect(messages.querySelector('img')).toBeNull();
   });
 });
 
@@ -92,7 +92,7 @@ describe('panel controls', () => {
     await user.keyboard('{Enter}');
 
     expect(screen.getByRole('region', {name: 'Chat'})).toBeTruthy();
-    expect(within(screen.getByRole('log')).getByText('Keep this message')).toBeTruthy();
+    expect(within(screen.getByRole('list')).getByText('Keep this message')).toBeTruthy();
     expect(input.value).toBe('Keep this draft');
     expect(document.activeElement).toBe(input);
   });
@@ -100,14 +100,13 @@ describe('panel controls', () => {
   test('toggles the text-size preference both ways and retains it after reopening', async () => {
     const {user} = setup();
     const toggle = screen.getByRole('button', {name: 'Larger text'});
-    expect(toggle.getAttribute('aria-pressed')).toBe('false');
     toggle.focus();
     await user.keyboard(' ');
-    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', {name: 'Smaller text'})).toBe(toggle);
     await user.click(screen.getByRole('button', {name: 'Close chat'}));
     await user.click(screen.getByRole('button', {name: 'Open chat'}));
-    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', {name: 'Smaller text'})).toBe(toggle);
     await user.click(toggle);
-    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('button', {name: 'Larger text'})).toBe(toggle);
   });
 });

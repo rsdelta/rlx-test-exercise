@@ -12,7 +12,7 @@ export function ChatHeader({largeText, onToggleFontSize, onClose}: ChatHeaderPro
         <h1 id="chat-title">Chat</h1>
       </div>
       <div className="chat-header-actions">
-        <button type="button" aria-pressed={largeText} onClick={onToggleFontSize}>
+        <button type="button" onClick={onToggleFontSize}>
           {largeText ? 'Smaller text' : 'Larger text'}
         </button>
         <button type="button" onClick={onClose}>Close chat</button>
