@@ -55,12 +55,18 @@ button {
   background: #192437;
   box-shadow: 0 1rem 3rem #0004;
 
+  &:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+
   &.chat-large-text {
     --chat-font-size: 1.125rem;
   }
 }
 
 .chat-header {
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -89,6 +95,8 @@ button {
 }
 
 .chat-content {
+  flex: 1 1 20rem;
+  min-height: 0;
   height: 20rem;
   max-height: 50dvh;
   overflow-y: auto;
@@ -119,6 +127,7 @@ button {
 }
 
 .chat-controls {
+  flex-shrink: 0;
   padding: 1.25rem;
   border-top: $border-width solid $divider-color;
 
@@ -153,8 +162,6 @@ button {
     width: 100%;
 
     &:not([hidden]) {
-      display: flex;
-      flex-direction: column;
       max-height: max(24rem, calc(100dvh - 2rem));
     }
   }
@@ -175,17 +182,40 @@ button {
     }
   }
 
+  .chat-compose button {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-height: 30rem) {
+  .chat-template {
+    padding: 0.5rem 1rem;
+  }
+
+  .new-chat-component {
+    width: 40rem;
+
+    &:not([hidden]) {
+      max-height: calc(100dvh - 1rem);
+    }
+  }
+
   .chat-header,
   .chat-controls {
-    flex-shrink: 0;
+    padding: 0.5rem 0.75rem;
   }
 
   .chat-content {
-    flex: 1 1 20rem;
-    min-height: 0;
+    padding: 0.75rem;
   }
 
-  .chat-compose button {
-    min-height: 2.75rem;
+  .chat-header-actions {
+    width: auto;
+    font-size: 0.75rem;
+
+    button {
+      flex: initial;
+      min-height: 2.75rem;
+    }
   }
 }

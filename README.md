@@ -29,6 +29,8 @@ The same panel adapts to narrow and wide screens. On narrow screens it fills
 the available width, reduces outer spacing, and wraps the header buttons
 with larger touch targets. Message height is capped relative to the viewport
 and messages scroll within the panel. The optional Player tab is omitted.
+Short viewports use a wider panel, reduced spacing and a viewport-height cap
+so the message area shrinks while the header and composer stay visible.
 
 Tests use isolated message fixtures rather than the demo messages. Validation
 tests cover blank input, the one-character minimum and ordinary punctuation.
@@ -40,6 +42,8 @@ length is imposed by the assignment.
 Verified the layout in headless Chrome at widths from 320 to 1280, including
 portrait and landscape viewports, both message font sizes, a larger root font
 size, and long messages. All 19 test cases and the production build pass.
+Short-viewport checks include 787×332, 667×375, 568×320 and 844×390 at both
+message text sizes and 100%/125% root text size, with the composer visible.
 With more time, verify real-device touch and virtual-keyboard behavior.
 
 ---
