@@ -46,6 +46,9 @@ Short-viewport checks include 787×332, 667×375, 568×320 and 844×390 at both
 message text sizes and 100%/125% root text size, with the composer visible.
 With more time, verify real-device touch and virtual-keyboard behavior.
 
+AI assistance, the supplied prompts, review decisions and verification are
+recorded in [AI_USAGE.md](AI_USAGE.md).
+
 ---
 
 Build a small, responsive chat panel for a bingo game using the starter project in this directory. The goal is to understand how you approach a frontend problem, not to produce a finished chat service.
