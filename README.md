@@ -1,5 +1,30 @@
 # Take-home exercise: Chat panel
 
+## Desktop chat template
+
+Run `npm ci`, then `npm run dev`. Run `npm test` for interaction tests and
+`npm run build` for TypeScript checking and a production build.
+
+The standalone template adapts the header/content/controls structure of
+`NewChatComponent` using React and native HTML controls. It has no Redux,
+game-room, service-bus, or backend dependencies. `src/chat/chatSelectors.ts`
+contains plain functions over local state. Sample messages are defined in
+`src/chat/sampleMessages.ts`; sending appends a message locally without a
+network request or simulated server reply.
+
+Closing hides the panel and retains messages, the draft and the font-size
+preference until reload. Focus moves to the reopen button on close and to
+the input on reopen. Message text has two presets: 14px and 18px.
+
+This template uses a desktop layout with basic width containment; it does
+not reuse the original mobile layout. Dedicated narrow-screen validation
+and the optional Player tab are outside this template's scope.
+
+Interaction tests cover sending, rejecting whitespace, retaining state after
+close/reopen, focus restoration and rendering user input as text.
+
+---
+
 Build a small, responsive chat panel for a bingo game using the starter project in this directory. The goal is to understand how you approach a frontend problem, not to produce a finished chat service.
 
 ## Timebox
