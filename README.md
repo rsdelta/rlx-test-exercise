@@ -18,6 +18,8 @@ the input on reopen. Message text has two presets: 0.875rem and 1.125rem.
 Clear chat removes all displayed messages; new messages can be sent afterward.
 State is retained so closing the panel does not discard the conversation or
 an unfinished message.
+The message area is a labelled live log for polite screen-reader announcements
+of new messages. The font-size toggle exposes its pressed state.
 
 Styles are authored in `src/css/style.scss` and compiled by Vite using Sass.
 Dimensions, spacing, borders and font sizes use rem units relative to the

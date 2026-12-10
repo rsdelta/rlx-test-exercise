@@ -13,7 +13,7 @@ function setup(initialMessages: readonly ChatMessage[] = []) {
     user,
     input: screen.getByRole<HTMLInputElement>('textbox', {name: 'Your message'}),
     send: screen.getByRole<HTMLButtonElement>('button', {name: /^Send$/}),
-    messages: screen.getByRole('list'),
+    messages: within(screen.getByRole('log', {name: 'Chat messages'})).getByRole('list'),
   };
 }
 
@@ -114,14 +114,14 @@ describe('panel controls', () => {
 
   test('toggles the text-size preference both ways and retains it after reopening', async () => {
     const {user} = setup();
-    const toggle = screen.getByRole('button', {name: 'Larger text'});
+    const toggle = screen.getByRole('button', {name: 'Larger text', pressed: false});
     toggle.focus();
     await user.keyboard(' ');
-    expect(screen.getByRole('button', {name: 'Smaller text'})).toBe(toggle);
+    expect(screen.getByRole('button', {name: 'Smaller text', pressed: true})).toBe(toggle);
     await user.click(screen.getByRole('button', {name: 'Close chat'}));
     await user.click(screen.getByRole('button', {name: 'Open chat'}));
-    expect(screen.getByRole('button', {name: 'Smaller text'})).toBe(toggle);
+    expect(screen.getByRole('button', {name: 'Smaller text', pressed: true})).toBe(toggle);
     await user.click(toggle);
-    expect(screen.getByRole('button', {name: 'Larger text'})).toBe(toggle);
+    expect(screen.getByRole('button', {name: 'Larger text', pressed: false})).toBe(toggle);
   });
 });
