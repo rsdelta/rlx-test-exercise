@@ -1,69 +1,113 @@
-import {act} from 'react';
-import {createRoot, type Root} from 'react-dom/client';
-import {afterEach, beforeEach, describe, expect, test} from 'vitest';
+import {cleanup, render, screen, within} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {afterEach, describe, expect, test} from 'vitest';
 import {NewChatComponent} from '../../src/chat/NewChatComponent';
+import type {ChatMessage} from '../../src/chat/types';
 
-(globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT: boolean}).IS_REACT_ACT_ENVIRONMENT = true;
+afterEach(cleanup);
 
-describe('desktop chat', () => {
-  let container: HTMLDivElement;
-  let root: Root;
-  beforeEach(() => {
-    container = document.createElement('div');
-    document.body.append(container);
-    root = createRoot(container);
-    act(() => root.render(<NewChatComponent />));
-  });
-  afterEach(() => {
-    act(() => root.unmount());
-    container.remove();
-  });
-  const input = () => container.querySelector<HTMLInputElement>('input')!;
-  const button = (label: string) => Array.from(container.querySelectorAll('button'))
-    .find((element) => element.textContent === label)!;
-  const type = (text: string) => {
-    act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input(), text);
-      input().dispatchEvent(new Event('input', {bubbles: true}));
-    });
+function setup(initialMessages: readonly ChatMessage[] = []) {
+  const user = userEvent.setup();
+  render(<NewChatComponent initialMessages={initialMessages} playerName="Test player" />);
+  return {
+    user,
+    input: screen.getByRole<HTMLInputElement>('textbox', {name: 'Your message'}),
+    send: screen.getByRole<HTMLButtonElement>('button', {name: /^Send$/}),
+    log: screen.getByRole('log', {name: 'Chat messages'}),
   };
-  const submit = () => act(() => {
-    container.querySelector('form')!.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
+}
+
+describe('message submission', () => {
+  test.each([
+    {text: 'a', expected: 'a'},
+    {text: '  Hello everyone!  ', expected: 'Hello everyone!'},
+    {text: 'Quotes " and @names {are allowed}', expected: 'Quotes " and @names {are allowed}'},
+  ])('sends "$text" without changing existing messages', async ({text, expected}) => {
+    const existing = {id: 42, playerName: 'Another player', text: 'An existing message'};
+    const {user, input, send, log} = setup([existing]);
+
+    await user.click(input);
+    await user.paste(text);
+    expect(send.disabled).toBe(false);
+    await user.click(send);
+
+    const messages = within(log).getAllByRole('listitem');
+    expect(messages).toHaveLength(2);
+    expect(within(messages[0]).getByText(existing.playerName)).toBeTruthy();
+    expect(within(messages[0]).getByText(existing.text)).toBeTruthy();
+    expect(within(messages[1]).getByText('Test player')).toBeTruthy();
+    expect(within(messages[1]).getByText(expected)).toBeTruthy();
+    expect(input.value).toBe('');
+    expect(send.disabled).toBe(true);
   });
-  test('appends a local message with the player name and clears the input', () => {
-    type('  Hello everyone!  ');
-    submit();
-    const messages = container.querySelectorAll('li');
-    expect(messages).toHaveLength(4);
-    expect(messages[3].querySelector('strong')!.textContent).toBe('You');
-    expect(messages[3].querySelector('p')!.textContent).toBe('Hello everyone!');
-    expect(input().value).toBe('');
+
+  test.each(['', '   '])('does not send an empty or whitespace-only draft (%j)', async (text) => {
+    const {user, input, send, log} = setup();
+    await user.click(input);
+    if (text) await user.paste(text);
+
+    expect(send.disabled).toBe(true);
+    await user.click(send);
+    await user.keyboard('{Enter}');
+
+    expect(within(log).queryAllByRole('listitem')).toHaveLength(0);
   });
-  test('rejects whitespace even when the form is submitted directly', () => {
-    type('   ');
-    expect(button('Send').disabled).toBe(true);
-    submit();
-    expect(container.querySelectorAll('li')).toHaveLength(3);
+
+  test('sends once with Enter and allows another message immediately', async () => {
+    const {user, input, send, log} = setup();
+    await user.type(input, 'First message{Enter}');
+    expect(within(log).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(log).getByText('First message')).toBeTruthy();
+    expect(input.value).toBe('');
+
+    await user.type(input, 'Second message');
+    await user.click(send);
+    expect(within(log).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(log).getByText('Second message')).toBeTruthy();
   });
-  test('hides and reopens the panel while retaining messages, draft and font preference', () => {
-    type('A new message');
-    submit();
-    type('Unsent draft');
-    act(() => button('Larger text').click());
-    act(() => button('Close chat').click());
-    expect(container.querySelector<HTMLElement>('#chat-panel')!.hidden).toBe(true);
-    expect(document.activeElement).toBe(button('Open chat'));
-    act(() => button('Open chat').click());
-    expect(container.querySelector<HTMLElement>('#chat-panel')!.hidden).toBe(false);
-    expect(container.querySelectorAll('li')).toHaveLength(4);
-    expect(input().value).toBe('Unsent draft');
-    expect(button('Smaller text').getAttribute('aria-pressed')).toBe('true');
-    expect(document.activeElement).toBe(input());
+
+  test('shows markup as literal message text', async () => {
+    const {user, input, send, log} = setup();
+    const text = '<img src=x onerror=alert(1)>';
+    await user.click(input);
+    await user.paste(text);
+    await user.click(send);
+
+    expect(within(log).getByText(text)).toBeTruthy();
+    expect(log.querySelector('img')).toBeNull();
   });
-  test('renders user content as text', () => {
-    type('<img src=x onerror=alert(1)>');
-    submit();
-    expect(container.querySelector('img')).toBeNull();
-    expect(container.querySelector('ol')!.textContent).toContain('<img src=x onerror=alert(1)>');
+});
+
+describe('panel controls', () => {
+  test('closes and reopens by keyboard, retaining the sent message and draft', async () => {
+    const {user, input} = setup();
+    await user.type(input, 'Keep this message{Enter}');
+    await user.type(input, 'Keep this draft');
+    screen.getByRole('button', {name: 'Close chat'}).focus();
+    await user.keyboard('{Enter}');
+
+    expect(screen.queryByRole('region', {name: 'Chat'})).toBeNull();
+    const reopen = screen.getByRole('button', {name: 'Open chat'});
+    expect(document.activeElement).toBe(reopen);
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('region', {name: 'Chat'})).toBeTruthy();
+    expect(within(screen.getByRole('log')).getByText('Keep this message')).toBeTruthy();
+    expect(input.value).toBe('Keep this draft');
+    expect(document.activeElement).toBe(input);
+  });
+
+  test('toggles the text-size preference both ways and retains it after reopening', async () => {
+    const {user} = setup();
+    const toggle = screen.getByRole('button', {name: 'Larger text'});
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    toggle.focus();
+    await user.keyboard(' ');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    await user.click(screen.getByRole('button', {name: 'Close chat'}));
+    await user.click(screen.getByRole('button', {name: 'Open chat'}));
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    await user.click(toggle);
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
   });
 });

@@ -20,8 +20,12 @@ This template uses a desktop layout with basic width containment; it does
 not reuse the original mobile layout. Dedicated narrow-screen validation
 and the optional Player tab are outside this template's scope.
 
-Interaction tests cover sending, rejecting whitespace, retaining state after
-close/reopen, focus restoration and rendering user input as text.
+Tests use isolated message fixtures rather than the demo messages. Validation
+tests cover blank input, the one-character minimum and ordinary punctuation.
+User-level interaction tests cover Send and Enter, repeated sending, disabled
+Send behavior, close/reopen, retained state, keyboard focus, the text-size
+toggle and rendering user input as text. No character allowlist or maximum
+length is imposed by the assignment.
 
 ---
 
