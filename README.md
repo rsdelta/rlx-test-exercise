@@ -14,7 +14,11 @@ network request or simulated server reply.
 
 Closing hides the panel and retains messages, the draft and the font-size
 preference until reload. Focus moves to the reopen button on close and to
-the input on reopen. Message text has two presets: 14px and 18px.
+the input on reopen. Message text has two presets: 0.875rem and 1.125rem.
+
+Styles are authored in `src/css/style.scss` and compiled by Vite using Sass.
+Dimensions, spacing, borders and font sizes use rem units relative to the
+browser's root font size; the root font size is not fixed.
 
 This template uses a desktop layout with basic width containment; it does
 not reuse the original mobile layout. Dedicated narrow-screen validation

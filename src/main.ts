@@ -1,7 +1,7 @@
 import {createElement} from 'react';
 import {createRoot} from 'react-dom/client';
 import {NewChatComponent} from './components';
-import './css/style.css';
+import './css/style.scss';
 
 const root = document.querySelector<HTMLElement>('#app');
 
