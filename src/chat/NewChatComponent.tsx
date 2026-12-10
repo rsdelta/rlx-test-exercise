@@ -44,7 +44,7 @@ export function NewChatComponent({initialMessages = sampleMessages, playerName =
       <section ref={panelRef} id="chat-panel" aria-labelledby="chat-title" hidden={!open}
         className={`new-chat-component${largeText ? ' chat-large-text' : ''}`}>
         <ChatHeader largeText={largeText} onToggleFontSize={() => setLargeText((value) => !value)}
-          onClose={() => setOpen(false)} />
+          onClear={() => setMessages([])} onClose={() => setOpen(false)} />
         <ChatContent messages={content.messages} />
         <ChatControls text={text} onTextChange={setText} onSend={sendMessage} />
       </section>

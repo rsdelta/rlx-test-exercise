@@ -1,10 +1,11 @@
 interface ChatHeaderProps {
   largeText: boolean;
   onToggleFontSize: () => void;
+  onClear: () => void;
   onClose: () => void;
 }
 
-export function ChatHeader({largeText, onToggleFontSize, onClose}: ChatHeaderProps) {
+export function ChatHeader({largeText, onToggleFontSize, onClear, onClose}: ChatHeaderProps) {
   return (
     <header className="chat-header">
       <div>
@@ -15,6 +16,7 @@ export function ChatHeader({largeText, onToggleFontSize, onClose}: ChatHeaderPro
         <button type="button" onClick={onToggleFontSize}>
           {largeText ? 'Smaller text' : 'Larger text'}
         </button>
+        <button type="button" onClick={onClear}>Clear chat</button>
         <button type="button" onClick={onClose}>Close chat</button>
       </div>
     </header>

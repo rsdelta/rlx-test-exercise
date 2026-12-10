@@ -79,6 +79,21 @@ describe('message submission', () => {
 });
 
 describe('panel controls', () => {
+  test('clears existing and sent messages and allows sending afterward', async () => {
+    const {user, input, messages} = setup([
+      {id: 42, playerName: 'Another player', text: 'An existing message'},
+    ]);
+    await user.type(input, 'A sent message{Enter}');
+
+    await user.click(screen.getByRole('button', {name: 'Clear chat'}));
+
+    expect(within(messages).queryAllByRole('listitem')).toHaveLength(0);
+    await user.type(input, 'A fresh message{Enter}');
+    const items = within(messages).getAllByRole('listitem');
+    expect(items).toHaveLength(1);
+    expect(within(items[0]).getByText('A fresh message')).toBeTruthy();
+  });
+
   test('closes and reopens by keyboard, retaining the sent message and draft', async () => {
     const {user, input} = setup();
     await user.type(input, 'Keep this message{Enter}');

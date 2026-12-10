@@ -15,6 +15,7 @@ network request or simulated server reply.
 Closing hides the panel and retains messages, the draft and the font-size
 preference until reload. Focus moves to the reopen button on close and to
 the input on reopen. Message text has two presets: 0.875rem and 1.125rem.
+Clear chat removes all displayed messages; new messages can be sent afterward.
 
 Styles are authored in `src/css/style.scss` and compiled by Vite using Sass.
 Dimensions, spacing, borders and font sizes use rem units relative to the
